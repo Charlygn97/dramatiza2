@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dramatiza2 — Mini Historias, Mega Dramas</title>
+<meta name="description" content="Canal de entretenimiento digital. Historias cortas creadas con IA, convertidas en dramas inolvidables.">
+<meta property="og:title" content="Dramatiza2 — Mini Historias, Mega Dramas">
+<meta property="og:description" content="Mini Historias, Mega Dramas. Contenido original creado con IA.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+<style>
+/* ============================
+   FOUNDATIONS & RESET
+   ============================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07090d;
+  --bg2: #0b1018;
+  --bg3: #101520;
+  --card: #111826;
+  --card2: #151e2c;
+  --red: #8b1c1c;
+  --red2: #b02525;
+  --gold: #c9a040;
+  --gold2: #e0b850;
+  --gold3: #f0d080;
+  --cream: #f0e4d0;
+  --cream2: #c8b89a;
+  --muted: #7a6a58;
+  --dim: #42382e;
+  --border: rgba(201,160,64,0.22);
+  --border2: rgba(201,160,64,0.45);
+  --glow: rgba(201,160,64,0.12);
+  --rglow: rgba(139,28,28,0.25);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Raleway', sans-serif;
+  background: var(--bg);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+a { color: inherit; }
+img { max-width: 100%; }
+
+/* ============================
+   CUSTOM CURSOR
+   ============================ */
+#cursor-ring {
+  position: fixed; top: 0; left: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .2s, height .2s, background .2s, border-color .2s, opacity .3s;
+  will-change: transform;
+}
+#cursor-dot {
+  position: fixed; top: 0; left: 0;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%,-50%);
+  will-change: transform;
+}
+#cursor-ring.hov {
+  width: 50px; height: 50px;
+  background: var(--glow);
+  border-color: var(--gold2);
+}
+#cursor-ring.click {
+  width: 16px; height: 16px;
+  background: rgba(201,160,64,0.3);
+}
+
+/* ============================
+   SCROLL REVEAL
+   ============================ */
+.sr {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.sr.vis { opacity: 1; transform: none; }
+.sr-l { opacity: 0; transform: translateX(-28px); transition: opacity .7s ease, transform .7s ease; }
+.sr-l.vis { opacity: 1; transform: none; }
+.sr-r { opacity: 0; transform: translateX(28px); transition: opacity .7s ease, transform .7s ease; }
+.sr-r.vis { opacity: 1; transform: none; }
+.sr-d2 { transition-delay: .15s; }
+.sr-d3 { transition-delay: .25s; }
+.sr-d4 { transition-delay: .35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sr, .sr-l, .sr-r { opacity: 1; transform: none; transition: none; }
+}
+
+/* ============================
+   FIXED CONTROLS
+   ============================ */
+.fixed-ctrl {
+  position: fixed;
+  right: 20px;
+  z-index: 500;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: rgba(11,16,24,0.92);
+  border: 1px solid var(--border);
+  color: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  backdrop-filter: blur(12px);
+  transition: all .3s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+.fixed-ctrl:hover { background: var(--glow); border-color: var(--gold); transform: scale(1.08); }
+#sound-btn { bottom: 80px; }
+#btt { bottom: 24px; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s, background .3s, border-color .3s; }
+#btt.vis { opacity: 1; pointer-events: all; }
+#btt:hover { transform: translateY(-3px); }
+
+/* ============================
+   NAVIGATION
+   ============================ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 200;
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  transition: background .4s, border-color .4s, backdrop-filter .4s;
+}
+nav.sc {
+  background: rgba(7,9,13,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+.nav-logo {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.15rem;
+  color: var(--gold);
+  text-decoration: none;
+  letter-spacing: .04em;
+  text-shadow: 0 0 20px rgba(201,160,64,0.3);
+}
+.nav-links {
+  display: flex; gap: 2.2rem; list-style: none;
+}
+.nav-links a {
+  font-size: .72rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--cream2); text-decoration: none;
+  transition: color .3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute;
+  bottom: -4px; left: 0; width: 0; height: 1px;
+  background: var(--gold);
+  transition: width .3s;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+
+#nav-toggle {
+  display: none; background: none; border: none;
+  color: var(--gold); font-size: 1.4rem; cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  nav { padding: 0 1.5rem; }
+  .nav-links {
+    display: none; flex-direction: column; gap: 1.2rem;
+    position: absolute; top: 68px; left: 0; right: 0;
+    background: rgba(7,9,13,0.98);
+    padding: 1.5rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-links.open { display: flex; }
+  #nav-toggle { display: block; }
+}
+
+/* ============================
+   HERO
+   ============================ */
+#inicio {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+
+.hero-stage-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 55% 60% at 50% 0%, rgba(110,18,18,.35) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(201,160,64,.06) 0%, transparent 60%),
+    linear-gradient(180deg, #070a10 0%, #050709 100%);
+}
+
+/* Curtains */
+.curtain {
+  position: absolute; top: 0; bottom: 0; width: 130px;
+  z-index: 1; pointer-events: none;
+}
+.curtain-l {
+  left: 0;
+  background: linear-gradient(to right, #3a0808, #1a0404);
+  clip-path: polygon(0 0, 100% 0, 72% 38%, 88% 68%, 65% 100%, 0 100%);
+  opacity: .55;
+}
+.curtain-r {
+  right: 0;
+  background: linear-gradient(to left, #3a0808, #1a0404);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 35% 100%, 12% 68%, 28% 38%);
+  opacity: .55;
+}
+.stage-line {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, transparent 0%, var(--gold) 40%, var(--gold) 60%, transparent 100%);
+  opacity: .4; z-index: 2;
+}
+
+/* Stars */
+#stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.star {
+  position: absolute; width: 2px; height: 2px;
+  background: var(--gold3); border-radius: 50%;
+  animation: twinkle var(--dur,3s) ease-in-out infinite;
+  animation-delay: var(--dly,0s);
+}
+@keyframes twinkle {
+  0%,100% { opacity: .08; transform: scale(1); }
+  50% { opacity: .7; transform: scale(1.6); }
+}
+
+/* Spotlight beam */
+.spotlight {
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 600px; height: 100%;
+  background: radial-gradient(ellipse 50% 80% at 50% 0%, rgba(201,160,64,.05) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+/* Hero layout */
+.hero-inner {
+  position: relative; z-index: 3;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 3rem; align-items: center;
+  max-width: 1100px; width: 100%;
+  padding: 9rem 2.5rem 5rem;
+}
+
+@media (max-width: 800px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 8rem 1.5rem 4rem;
+  }
+  .hero-mascot-wrap { order: -1; }
+}
+
+.hero-eyebrow {
+  display: flex; align-items: center; gap: .7rem;
+  font-size: .65rem; font-weight: 700; letter-spacing: .28em;
+  text-transform: uppercase; color: var(--red2);
+  margin-bottom: 1rem;
+}
+@media (max-width: 800px) { .hero-eyebrow { justify-content: center; } }
+.hero-eyebrow span.line {
+  height: 1px; width: 28px;
+  background: var(--red2);
+}
+
+h1.hero-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+  font-weight: 900; line-height: 1.05;
+  color: var(--cream);
+  text-shadow: 0 0 50px rgba(201,160,64,.25), 0 4px 30px rgba(0,0,0,.8);
+  margin-bottom: .6rem;
+  letter-spacing: -.01em;
+}
+h1.hero-title .gold { color: var(--gold); }
+
+.hero-slogan {
+  font-family: 'Playfair Display', serif;
+  font-style: italic; font-size: clamp(.95rem, 2vw, 1.3rem);
+  color: var(--gold2); margin-bottom: 1.5rem;
+  letter-spacing: .02em;
+}
+
+.hero-desc {
+  font-size: .97rem; line-height: 1.8;
+  color: var(--cream2); font-weight: 400;
+  max-width: 420px; margin-bottom: 2.5rem;
+}
+@media (max-width: 800px) { .hero-desc { max-width: 100%; margin-inline: auto; } }
+
+.cta-row {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+@media (max-width: 800px) { .cta-row { justify-content: center; } }
+
+.btn-p, .btn-s {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .85rem 1.8rem;
+  font-family: 'Raleway', sans-serif;
+  font-weight: 700; font-size: .78rem;
+  letter-spacing: .12em; text-transform: uppercase;
+  text-decoration: none; border-radius: 4px;
+  transition: all .3s ease; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.btn-p {
+  background: linear-gradient(135deg, var(--red2), var(--red));
+  color: var(--cream); border: 1px solid rgba(192,57,43,.6);
+}
+.btn-p::before {
+  content: ''; position: absolute;
+  top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
+  transition: left .5s;
+}
+.btn-p:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(139,28,28,.5); }
+.btn-p:hover::before { left: 100%; }
+.btn-s {
+  background: transparent; color: var(--gold);
+  border: 1px solid var(--gold);
+}
+.btn-s:hover {
+  background: var(--glow); transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(201,160,64,.18);
+}
+
+/* ============================
+   MASCOT SVG
+   ============================ */
+.hero-mascot-wrap {
+  display: flex; align-items: center; justify-content: center;
+}
+.mascot-float {
+  animation: mfloat 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(201,160,64,.1));
+}
+@keyframes mfloat {
+  0%,100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-18px) rotate(1.5deg); }
+}
+.mascot-glow-ring {
+  position: absolute;
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,160,64,.08) 0%, transparent 70%);
+  animation: gring 3s ease-in-out infinite;
+}
+@keyframes gring {
+  0%,100% { transform: scale(.9); opacity: .5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.mascot-wrap-rel { position: relative; display: flex; align-items: center; justify-content: center; }
+
+/* ============================
+   SECTION COMMON
+   ============================ */
+section { padding: 6rem 2rem; position: relative; }
+
+.section-head { text-align: center; margin-bottom: 3.5rem; }
+.tag {
+  display: inline-block;
+  font-size: .62rem; font-weight: 700; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--red2);
+  margin-bottom: .7rem;
+}
+h2.st {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 700; color: var(--cream); line-height: 1.25;
+}
+h2.st .g { color: var(--gold); }
+.sub {
+  font-size: .95rem; color: var(--muted);
+  margin-top: .7rem; line-height: 1.75;
+  max-width: 480px; margin-inline: auto;
+}
+.sep {
+  display: flex; align-items: center; justify-content: center;
+  gap: .8rem; margin-top: 1rem;
+}
+.sep-l {
+  height: 1px; width: 35px;
+  background: linear-gradient(to right, transparent, var(--gold));
+}
+.sep-l:last-child {
+  background: linear-gradient(to left, transparent, var(--gold));
+}
+.sep-d {
+  width: 6px; height: 6px; background: var(--gold);
+  transform: rotate(45deg);
+}
+
+/* ============================
+   QUÉ ES — CARDS
+   ============================ */
+#que-es { background: var(--bg2); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.4rem;
+  max-width: 980px; margin-inline: auto;
+}
+
+.fcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2rem 1.6rem;
+  position: relative; overflow: hidden;
+  transition: transform .4s ease, box-shadow .4s ease, border-color .4s, background .4s;
+}
+.fcard::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, var(--red), var(--gold));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .4s ease;
+}
+.fcard:hover {
+  background: var(--card2);
+  border-color: var(--border2);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 45px rgba(0,0,0,.45), 0 0 25px var(--glow);
+}
+.fcard:hover::before { transform: scaleX(1); }
+
+.fcard-icon {
+  width: 50px; height: 50px;
+  border-radius: 12px;
+  background: rgba(139,28,28,.13);
+  border: 1px solid rgba(139,28,28,.28);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; color: var(--gold);
+  margin-bottom: 1.2rem;
+}
+.fcard-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--cream); margin-bottom: .6rem;
+}
+.fcard-text {
+  font-size: .88rem; line-height: 1.75;
+  color: var(--muted);
+}
+
+/* ============================
+   UNIVERSO VISUAL
+   ============================ */
+#universo { background: var(--bg); }
+
+.ugrid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.2rem;
+  max-width: 1080px; margin-inline: auto;
+}
+
+.uc {
+  border-radius: 12px; overflow: hidden;
+  position: relative; min-height: 160px;
+  transition: transform .4s ease, box-shadow .4s ease;
+  cursor: default;
+}
+.uc:hover { transform: scale(1.025); box-shadow: 0 25px 60px rgba(0,0,0,.55); }
+
+.uc1 { grid-column: span 7; grid-row: span 2; min-height: 310px; }
+.uc2 { grid-column: span 5; }
+.uc3 { grid-column: span 5; }
+.uc4 { grid-column: span 4; min-height: 200px; }
+.uc5 { grid-column: span 8; min-height: 200px; }
+
+@media (max-width: 860px) {
+  .ugrid { grid-template-columns: 1fr 1fr; }
+  .uc1,.uc2,.uc3,.uc4,.uc5 { grid-column: span 1; grid-row: span 1; min-height: 190px; }
+}
+@media (max-width: 480px) {
+  .ugrid { grid-template-columns: 1fr; }
+  .uc1,.uc2,.uc3,.uc4,.uc5 { min-height: 180px; }
+}
+
+.uc-inner {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 1.4rem;
+}
+.uc-label {
+  font-size: .6rem; font-weight: 700; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--gold2);
+  margin-bottom: .3rem;
+}
+.uc-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem; font-weight: 700;
+  color: var(--cream); line-height: 1.3;
+}
+.uc-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(5,7,11,.82) 0%, transparent 55%);
+}
+.uc-art {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -65%);
+  pointer-events: none;
+}
+
+/* Card backgrounds */
+.bg-frutas {
+  background:
+    radial-gradient(circle at 70% 25%, rgba(230,80,50,.55) 0%, transparent 45%),
+    radial-gradient(circle at 20% 75%, rgba(200,160,40,.35) 0%, transparent 40%),
+    linear-gradient(135deg, #0f0403 0%, #1c0908 100%);
+}
+.bg-objetos {
+  background:
+    radial-gradient(circle at 30% 40%, rgba(40,100,220,.28) 0%, transparent 45%),
+    radial-gradient(circle at 78% 65%, rgba(139,28,28,.4) 0%, transparent 40%),
+    linear-gradient(135deg, #050a10 0%, #0a1420 100%);
+}
+.bg-anime {
+  background:
+    radial-gradient(circle at 55% 25%, rgba(210,55,110,.5) 0%, transparent 55%),
+    radial-gradient(circle at 75% 80%, rgba(90,30,150,.28) 0%, transparent 40%),
+    linear-gradient(135deg, #0c0512 0%, #18080e 100%);
+}
+.bg-series {
+  background:
+    radial-gradient(circle at 20% 50%, rgba(201,160,64,.35) 0%, transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(139,28,28,.45) 0%, transparent 40%),
+    linear-gradient(135deg, #0e0b04 0%, #1a0e05 100%);
+}
+.bg-teatro {
+  background:
+    radial-gradient(circle at 50% 15%, rgba(201,160,64,.45) 0%, transparent 50%),
+    radial-gradient(circle at 50% 100%, rgba(110,18,18,.6) 0%, transparent 50%),
+    linear-gradient(180deg, #0d0a08 0%, #130709 100%);
+}
+
+/* ============================
+   SLOGAN BAND
+   ============================ */
+#slogan {
+  padding: 5.5rem 2rem;
+  background:
+    radial-gradient(ellipse 80% 100% at 50% 50%, rgba(139,28,28,.1) 0%, transparent 65%),
+    linear-gradient(135deg, #0d0808 0%, #0f0d06 50%, #070d12 100%);
+  position: relative; overflow: hidden;
+}
+.slogan-deco {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 25% 100%, rgba(201,160,64,.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.slogan-inner { position: relative; z-index: 1; text-align: center; }
+.slogan-pre {
+  font-size: .65rem; font-weight: 700; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--red2); margin-bottom: 1.5rem;
+}
+.slogan-main {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.7rem, 5vw, 3.8rem);
+  font-weight: 700; line-height: 1.25;
+  color: var(--gold);
+  text-shadow: 0 0 60px rgba(201,160,64,.25), 0 0 120px rgba(201,160,64,.08);
+  letter-spacing: .02em;
+}
+.slogan-main em {
+  display: block; font-style: normal;
+  color: var(--cream);
+}
+.slogan-post {
+  margin-top: 1.5rem;
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: 1rem; color: var(--muted);
+}
+
+/* ============================
+   REDES
+   ============================ */
+#redes { background: var(--bg2); }
+
+.social-intro {
+  text-align: center;
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: 1.05rem; color: var(--muted);
+  margin-bottom: 3rem;
+}
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem; max-width: 660px; margin-inline: auto;
+}
+.social-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  text-decoration: none; color: inherit;
+  display: block;
+  position: relative; overflow: hidden;
+  transition: transform .4s, box-shadow .4s, border-color .4s;
+}
+.social-card::before {
+  content: ''; position: absolute; inset: 0; opacity: 0;
+  transition: opacity .4s;
+}
+.sc-fb::before { background: radial-gradient(circle at 50% 0%, rgba(24,119,242,.12) 0%, transparent 65%); }
+.sc-tt::before { background: radial-gradient(circle at 50% 0%, rgba(255,0,80,.12) 0%, transparent 65%); }
+.social-card:hover { transform: translateY(-8px); border-color: var(--border2); box-shadow: 0 25px 55px rgba(0,0,0,.55); }
+.social-card:hover::before { opacity: 1; }
+
+.sicon {
+  width: 72px; height: 72px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.9rem; margin: 0 auto 1.3rem;
+  transition: transform .3s;
+}
+.social-card:hover .sicon { transform: scale(1.1) rotate(-6deg); }
+.sicon-fb { background: linear-gradient(135deg, #1565c0, #1877f2); color: #fff; }
+.sicon-tt {
+  background: linear-gradient(135deg, #010101, #111);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.1);
+  position: relative;
+}
+/* TikTok dual-color icon effect */
+.sicon-tt::before {
+  content: '\f057d';
+  font-family: 'Font Awesome 6 Brands';
+  position: absolute;
+  color: #00f2ea;
+  transform: translate(-2px, -2px);
+  opacity: .7;
+  font-size: 1.9rem;
+}
+.sicon-tt i { position: relative; z-index: 1; color: #fff; }
+.sicon-tt i::after {
+  content: '\f057d';
+  font-family: 'Font Awesome 6 Brands';
+  position: absolute; left: 2px; top: 2px;
+  color: #ff0050; opacity: .7;
+}
+
+.social-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1rem; color: var(--gold);
+  margin-bottom: .2rem;
+}
+.social-handle { font-size: .85rem; color: var(--muted); }
+
+/* ============================
+   LEGAL
+   ============================ */
+#legal { background: var(--bg); }
+
+.legal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.5rem; max-width: 720px; margin-inline: auto;
+}
+.lcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2rem 1.8rem 1.8rem;
+  position: relative; overflow: hidden;
+  transition: border-color .3s, box-shadow .3s;
+}
+.lcard:hover { border-color: var(--border2); box-shadow: 0 15px 35px rgba(0,0,0,.35); }
+.lcard-accent {
+  position: absolute; top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: linear-gradient(to bottom, var(--red2), var(--gold));
+}
+.lcard-icon {
+  width: 48px; height: 48px; border-radius: 10px;
+  background: rgba(201,160,64,.09); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; color: var(--gold); margin-bottom: 1rem;
+}
+.lcard-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--cream); margin-bottom: .5rem;
+}
+.lcard-desc {
+  font-size: .87rem; color: var(--muted);
+  line-height: 1.7; margin-bottom: 1.5rem;
+}
+.btn-dl {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .65rem 1.3rem;
+  background: transparent; color: var(--gold);
+  border: 1px solid var(--gold); border-radius: 4px;
+  font-family: 'Raleway', sans-serif;
+  font-size: .75rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; text-decoration: none;
+  transition: all .3s;
+  cursor: pointer;
+}
+.btn-dl:hover { background: var(--glow); transform: translateY(-2px); }
+
+/* ============================
+   CONTACTO
+   ============================ */
+#contacto { background: var(--bg2); text-align: center; }
+
+.contact-desc {
+  font-family: 'Playfair Display', serif; font-style: italic;
+  color: var(--muted); font-size: 1rem;
+  margin-bottom: 2.5rem; line-height: 1.75;
+  max-width: 400px; margin-inline: auto;
+}
+.contact-email {
+  display: inline-flex; align-items: center; gap: .8rem;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1.2rem 2rem;
+  font-family: 'Raleway', sans-serif;
+  font-size: 1rem; font-weight: 600;
+  color: var(--cream); margin-bottom: 2rem;
+  letter-spacing: .02em;
+}
+.contact-email i { color: var(--gold); font-size: 1.2rem; }
+.contact-email span { word-break: break-all; }
+
+/* ============================
+   FOOTER
+   ============================ */
+footer {
+  background: #040609;
+  border-top: 1px solid var(--border);
+  padding: 4rem 2rem 2rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 3rem; max-width: 980px; margin-inline: auto 3rem;
+}
+@media (max-width: 760px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+}
+.footer-brand-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.4rem; color: var(--gold); margin-bottom: .4rem;
+}
+.footer-brand-slogan {
+  font-family: 'Playfair Display', serif; font-style: italic;
+  color: var(--muted); font-size: .88rem; margin-bottom: 1rem;
+}
+.footer-brand-desc {
+  font-size: .82rem; color: var(--dim); line-height: 1.7;
+  max-width: 270px;
+}
+.fcol-title {
+  font-size: .6rem; font-weight: 700; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--red2); margin-bottom: 1rem;
+}
+.flinks { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+.flinks a {
+  font-size: .84rem; color: var(--muted); text-decoration: none;
+  transition: color .3s;
+}
+.flinks a:hover { color: var(--gold); }
+.fsocials { display: flex; gap: .7rem; margin-top: 1rem; }
+.fsocials a {
+  width: 36px; height: 36px; border-radius: 8px;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold); font-size: .88rem; text-decoration: none;
+  transition: all .3s;
+}
+.fsocials a:hover { background: var(--glow); border-color: var(--gold); transform: translateY(-2px); }
+
+.footer-bottom {
+  border-top: 1px solid rgba(201,160,64,.08);
+  padding-top: 2rem;
+  max-width: 980px; margin-inline: auto;
+  display: flex; justify-content: space-between;
+  align-items: flex-start; flex-wrap: wrap; gap: .8rem;
+  margin-top: 3rem;
+}
+.fcopy { font-size: .72rem; color: var(--dim); }
+.fnote { font-size: .68rem; color: var(--dim); text-align: right; line-height: 1.6; }
+@media (max-width: 480px) { .fnote { text-align: left; } }
+
+/* ============================
+   DECORATIVE SEPARATOR
+   ============================ */
+.theater-sep {
+  display: flex; align-items: center; justify-content: center;
+  gap: 1.5rem; padding: 1rem 2rem;
+  opacity: .35;
+}
+.tsep-line { height: 1px; flex: 1; max-width: 120px; background: linear-gradient(to right, transparent, var(--gold)); }
+.tsep-line:last-child { background: linear-gradient(to left, transparent, var(--gold)); }
+.tsep-icon { color: var(--gold); font-size: .9rem; }
+
+/* ============================
+   FOCUS / ACCESSIBILITY
+   ============================ */
+:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor-ring" aria-hidden="true"></div>
+<div id="cursor-dot" aria-hidden="true"></div>
+
+<!-- Sound Toggle -->
+<button id="sound-btn" class="fixed-ctrl" aria-label="Activar/desactivar sonido ambiente" title="Sonido ambiente">
+  <i class="fas fa-volume-xmark"></i>
+</button>
+
+<!-- Back to Top -->
+<a href="#inicio" id="btt" class="fixed-ctrl" aria-label="Volver al inicio" title="Volver arriba">
+  <i class="fas fa-chevron-up"></i>
+</a>
+
+<!-- Navigation -->
+<nav id="navbar" role="navigation" aria-label="Navegación principal">
+  <a href="#inicio" class="nav-logo" aria-label="Dramatiza2 - Inicio">Dramatiza2</a>
+  <button id="nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-menu">
+    <i class="fas fa-bars"></i>
+  </button>
+  <ul class="nav-links" id="nav-menu" role="list">
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#que-es">Qué es</a></li>
+    <li><a href="#universo">Universo</a></li>
+    <li><a href="#redes">Redes</a></li>
+    <li><a href="#legal">Legal</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- ========== HERO ========== -->
+<section id="inicio" aria-label="Inicio">
+  <div class="hero-stage-bg" aria-hidden="true"></div>
+  <div class="curtain curtain-l" aria-hidden="true"></div>
+  <div class="curtain curtain-r" aria-hidden="true"></div>
+  <div class="spotlight" aria-hidden="true"></div>
+  <div class="stage-line" aria-hidden="true"></div>
+  <div id="stars" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <!-- Text -->
+    <div class="hero-text">
+      <div class="hero-eyebrow sr" aria-label="Entretenimiento Digital">
+        <span class="line" aria-hidden="true"></span>
+        Entretenimiento Digital
+        <span class="line" aria-hidden="true"></span>
+      </div>
+      <h1 class="hero-title sr sr-d2">
+        <span class="gold">Drama</span>tiza2
+      </h1>
+      <p class="hero-slogan sr sr-d3">"Mini Historias, Mega Dramas"</p>
+      <p class="hero-desc sr sr-d4">
+        Historias cortas creadas con IA, convertidas en dramas inolvidables. Mini telenovelas, objetos con emociones, frutas dramáticas y personajes que te harán reír, llorar… y pedir más.
+      </p>
+      <div class="cta-row sr sr-d4">
+        <a href="#que-es" class="btn-p">
+          <i class="fas fa-star" aria-hidden="true"></i>
+          Explorar Dramatiza2
+        </a>
+        <a href="#legal" class="btn-s">
+          <i class="fas fa-file-arrow-down" aria-hidden="true"></i>
+          Descargar Políticas
+        </a>
+      </div>
+    </div>
+
+    <!-- Mascot -->
+    <div class="hero-mascot-wrap sr-r">
+      <div class="mascot-wrap-rel">
+        <div class="mascot-glow-ring" aria-hidden="true"></div>
+        <div class="mascot-float">
+          <!-- Inline SVG Mascot: Popcorn Character with Theater Masks -->
+          <svg width="300" height="340" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg"
+               aria-label="Mascota Dramatiza2: cubo de palomitas sosteniendo máscaras de teatro" role="img">
+            <defs>
+              <radialGradient id="bkG" cx="38%" cy="32%" r="70%">
+                <stop offset="0%" stop-color="#1e0808"/>
+                <stop offset="100%" stop-color="#0d0303"/>
+              </radialGradient>
+              <radialGradient id="rimG" cx="50%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#c02020"/>
+                <stop offset="100%" stop-color="#701010"/>
+              </radialGradient>
+              <radialGradient id="popG" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fdf5e0"/>
+                <stop offset="100%" stop-color="#e8d8b0"/>
+              </radialGradient>
+              <radialGradient id="popG2" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#f5edd4"/>
+                <stop offset="100%" stop-color="#dcc898"/>
+              </radialGradient>
+              <clipPath id="bkClip">
+                <path d="M 72,152 L 228,152 L 212,278 L 88,278 Z"/>
+              </clipPath>
+              <filter id="gf" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Sparkle stars -->
+            <g aria-hidden="true">
+              <path d="M 38,65 L 41,57 L 44,65 L 52,68 L 44,71 L 41,79 L 38,71 L 30,68 Z"
+                    fill="#c9a040" opacity=".75">
+                <animateTransform attributeName="transform" type="rotate"
+                  from="0 41 68" to="360 41 68" dur="8s" repeatCount="indefinite"/>
+              </path>
+              <path d="M 258,44 L 260,38 L 262,44 L 268,46 L 262,48 L 260,54 L 258,48 L 252,46 Z"
+                    fill="#c9a040" opacity=".55">
+                <animateTransform attributeName="transform" type="rotate"
+                  from="0 260 46" to="-360 260 46" dur="6s" repeatCount="indefinite"/>
+              </path>
+              <path d="M 272,155 L 274,150 L 276,155 L 281,157 L 276,159 L 274,164 L 272,159 L 267,157 Z"
+                    fill="#c0392b" opacity=".6">
+                <animateTransform attributeName="transform" type="rotate"
+                  from="0 274 157" to="360 274 157" dur="5s" repeatCount="indefinite"/>
+              </path>
+              <circle cx="52" cy="180" r="2.5" fill="#c9a040" opacity=".4">
+                <animate attributeName="opacity" values=".1;.5;.1" dur="2.5s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="258" cy="120" r="2" fill="#c9a040" opacity=".3">
+                <animate attributeName="opacity" values=".1;.6;.1" dur="3.2s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+
+            <!-- LEFT ARM (tragedy mask) -->
+            <path d="M 86,200 Q 55,195 35,210 Q 22,222 30,238"
+                  stroke="#c8a050" stroke-width="11" stroke-linecap="round" fill="none"
+                  stroke-linejoin="round"/>
+            <!-- Tragedy Mask -->
+            <g transform="translate(8, 228)">
+              <ellipse cx="26" cy="22" rx="22" ry="26"
+                       fill="#7a1010" stroke="#c9a040" stroke-width="1.5"/>
+              <!-- sad brows -->
+              <path d="M 12,14 L 19,10" stroke="#c9a040" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M 28,10 L 35,14" stroke="#c9a040" stroke-width="1.5" stroke-linecap="round"/>
+              <!-- closed sad eyes -->
+              <path d="M 12,18 Q 17,22 22,18" stroke="#c9a040" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M 24,18 Q 29,22 34,18" stroke="#c9a040" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <!-- sad mouth -->
+              <path d="M 11,33 Q 26,26 41,33" stroke="#c9a040" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <!-- tear -->
+              <path d="M 16,23 L 14,31 Q 16,34 18,31 Z" fill="rgba(100,160,255,.75)"/>
+            </g>
+
+            <!-- RIGHT ARM (comedy mask) -->
+            <path d="M 214,200 Q 245,195 265,210 Q 278,222 270,238"
+                  stroke="#c8a050" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <!-- Comedy Mask -->
+            <g transform="translate(248, 228)">
+              <ellipse cx="26" cy="22" rx="22" ry="26"
+                       fill="#c9a040" stroke="#8b6010" stroke-width="1.5"/>
+              <!-- happy brows -->
+              <path d="M 11,13 Q 17,9 23,12" stroke="#7a4000" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M 25,12 Q 31,9 37,13" stroke="#7a4000" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <!-- happy eyes (closed arcs) -->
+              <path d="M 11,19 Q 17,15 23,19" stroke="#7a4000" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M 25,19 Q 31,15 37,19" stroke="#7a4000" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <!-- smile -->
+              <path d="M 11,30 Q 26,42 41,30" stroke="#7a4000" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- BUCKET BODY -->
+            <path d="M 72,152 L 228,152 L 212,278 L 88,278 Z" fill="url(#bkG)"/>
+            <!-- Stripes -->
+            <g clip-path="url(#bkClip)">
+              <rect x="72" y="152" width="22" height="130" fill="#7a1010" opacity=".65"/>
+              <rect x="118" y="152" width="22" height="130" fill="#7a1010" opacity=".65"/>
+              <rect x="164" y="152" width="22" height="130" fill="#7a1010" opacity=".65"/>
+              <rect x="210" y="152" width="22" height="130" fill="#7a1010" opacity=".65"/>
+            </g>
+            <!-- Film strip center -->
+            <path d="M 72,198 L 228,198 L 224,214 L 76,214 Z"
+                  fill="rgba(201,160,64,.1)" stroke="rgba(201,160,64,.25)" stroke-width=".5"/>
+            <!-- Bucket outline -->
+            <path d="M 72,152 L 228,152 L 212,278 L 88,278 Z"
+                  fill="none" stroke="rgba(201,160,64,.18)" stroke-width="1"/>
+
+            <!-- BUCKET RIM -->
+            <path d="M 60,138 Q 150,128 240,138 L 230,155 Q 150,144 70,155 Z"
+                  fill="url(#rimG)" stroke="#c9a040" stroke-width="1.2"/>
+
+            <!-- FACE -->
+            <!-- Left eye -->
+            <ellipse cx="120" cy="178" rx="14" ry="15" fill="white" stroke="rgba(200,160,64,.15)" stroke-width=".5"/>
+            <!-- Right eye -->
+            <ellipse cx="180" cy="178" rx="14" ry="15" fill="white" stroke="rgba(200,160,64,.15)" stroke-width=".5"/>
+            <!-- Pupils -->
+            <circle cx="122" cy="180" r="9" fill="#080412"/>
+            <circle cx="182" cy="180" r="9" fill="#080412"/>
+            <!-- Iris sheen -->
+            <circle cx="122" cy="180" r="6" fill="#150820" opacity=".8"/>
+            <circle cx="182" cy="180" r="6" fill="#150820" opacity=".8"/>
+            <!-- Eye shine -->
+            <circle cx="126" cy="175" r="3.5" fill="white"/>
+            <circle cx="186" cy="175" r="3.5" fill="white"/>
+            <circle cx="120" cy="182" r="1.5" fill="rgba(255,255,255,.5)"/>
+            <circle cx="180" cy="182" r="1.5" fill="rgba(255,255,255,.5)"/>
+            <!-- Blush -->
+            <ellipse cx="103" cy="192" rx="11" ry="6" fill="rgba(210,80,80,.4)"/>
+            <ellipse cx="197" cy="192" rx="11" ry="6" fill="rgba(210,80,80,.4)"/>
+            <!-- Big smile -->
+            <path d="M 110,194 Q 150,212 190,194"
+                  stroke="#c9a040" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+            <!-- POPCORN kernels -->
+            <!-- Shadow under popcorn -->
+            <ellipse cx="150" cy="144" rx="52" ry="9" fill="rgba(0,0,0,.35)"/>
+            <!-- kernels -->
+            <circle cx="150" cy="128" r="18" fill="url(#popG)"/>
+            <circle cx="122" cy="132" r="15" fill="url(#popG2)"/>
+            <circle cx="178" cy="131" r="16" fill="url(#popG)"/>
+            <circle cx="136" cy="118" r="12" fill="url(#popG2)"/>
+            <circle cx="164" cy="116" r="13" fill="url(#popG)"/>
+            <circle cx="150" cy="110" r="10" fill="url(#popG2)"/>
+            <!-- Popcorn butter dots -->
+            <circle cx="150" cy="124" r="3.5" fill="rgba(200,150,50,.45)"/>
+            <circle cx="122" cy="128" r="3" fill="rgba(200,150,50,.4)"/>
+            <circle cx="178" cy="127" r="3" fill="rgba(200,150,50,.4)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Theater separator -->
+<div class="theater-sep" aria-hidden="true">
+  <span class="tsep-line"></span>
+  <i class="fas fa-masks-theater tsep-icon"></i>
+  <span class="tsep-line"></span>
+</div>
+
+<!-- ========== QUÉ ES ========== -->
+<section id="que-es" aria-labelledby="que-es-title">
+  <div class="section-head">
+    <span class="tag sr">El Universo Dramatiza2</span>
+    <h2 class="st sr sr-d2" id="que-es-title">¿Qué es <span class="g">Dramatiza2</span>?</h2>
+    <p class="sub sr sr-d3">Un canal creativo donde cada historia —por pequeña que sea— se convierte en el drama del siglo.</p>
+    <div class="sep sr sr-d4" aria-hidden="true">
+      <span class="sep-l"></span><span class="sep-d"></span><span class="sep-l"></span>
+    </div>
+  </div>
+
+  <div class="cards" role="list">
+    <article class="fcard sr" role="listitem">
+      <div class="fcard-icon" aria-hidden="true"><i class="fas fa-robot"></i></div>
+      <h3 class="fcard-title">Historias creadas con IA</h3>
+      <p class="fcard-text">Guiones, personajes y narrativas generados con inteligencia artificial, combinados con creatividad humana para producir contenido original y sorprendente.</p>
+    </article>
+    <article class="fcard sr sr-d2" role="listitem">
+      <div class="fcard-icon" aria-hidden="true"><i class="fas fa-film"></i></div>
+      <h3 class="fcard-title">Mini Dramas Visuales</h3>
+      <p class="fcard-text">Formato breve y de alto impacto: historias que estallan en emoción desde el primer segundo. Perfectas para consumir en cualquier momento y lugar.</p>
+    </article>
+    <article class="fcard sr sr-d3" role="listitem">
+      <div class="fcard-icon" aria-hidden="true"><i class="fas fa-masks-theater"></i></div>
+      <h3 class="fcard-title">Estilo Melodramático</h3>
+      <p class="fcard-text">Tono teatral, exagerado y adorable. Objetos que lloran, frutas que traicionan, personajes anime en crisis existenciales. El drama como arte.</p>
+    </article>
+    <article class="fcard sr sr-d4" role="listitem">
+      <div class="fcard-icon" aria-hidden="true"><i class="fas fa-share-nodes"></i></div>
+      <h3 class="fcard-title">Contenido para Redes</h3>
+      <p class="fcard-text">Diseñado para Facebook y TikTok, con formato vertical y ritmo narrativo que engancha. Entretenimiento digital pensado para el scroll moderno.</p>
+    </article>
+  </div>
+</section>
+
+<!-- Theater separator -->
+<div class="theater-sep" aria-hidden="true">
+  <span class="tsep-line"></span>
+  <i class="fas fa-star tsep-icon"></i>
+  <span class="tsep-line"></span>
+</div>
+
+<!-- ========== UNIVERSO VISUAL ========== -->
+<section id="universo" aria-labelledby="universo-title">
+  <div class="section-head">
+    <span class="tag sr">Galería Editorial</span>
+    <h2 class="st sr sr-d2" id="universo-title">El <span class="g">Universo</span> Visual</h2>
+    <p class="sub sr sr-d3">Un mundo donde cualquier cosa puede convertirse en protagonista de un drama épico.</p>
+    <div class="sep sr sr-d4" aria-hidden="true">
+      <span class="sep-l"></span><span class="sep-d"></span><span class="sep-l"></span>
+    </div>
+  </div>
+
+  <div class="ugrid">
+    <!-- Card 1: Frutas Dramáticas (large) -->
+    <article class="uc uc1 bg-frutas sr">
+      <div class="uc-art" aria-hidden="true">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <!-- Dramatic strawberry with a tear -->
+          <ellipse cx="70" cy="85" rx="42" ry="48" fill="#e03030" opacity=".85"/>
+          <path d="M 38,65 Q 70,30 102,65" fill="#c81f1f"/>
+          <!-- Leaf top -->
+          <path d="M 50,45 Q 60,20 70,40 Q 80,20 90,45" fill="#2a7a20" opacity=".9"/>
+          <circle cx="70" cy="50" r="5" fill="#2a7a20" opacity=".8"/>
+          <!-- Seeds (dots) -->
+          <circle cx="55" cy="78" r="2.5" fill="#ffd0d0" opacity=".7"/>
+          <circle cx="68" cy="70" r="2.5" fill="#ffd0d0" opacity=".7"/>
+          <circle cx="82" cy="78" r="2.5" fill="#ffd0d0" opacity=".7"/>
+          <circle cx="60" cy="92" r="2.5" fill="#ffd0d0" opacity=".7"/>
+          <circle cx="78" cy="90" r="2.5" fill="#ffd0d0" opacity=".7"/>
+          <circle cx="70" cy="105" r="2.5" fill="#ffd0d0" opacity=".7"/>
+          <!-- Face: dramatic eyes -->
+          <circle cx="58" cy="82" r="8" fill="white"/>
+          <circle cx="82" cy="82" r="8" fill="white"/>
+          <circle cx="60" cy="83" r="5" fill="#200505"/>
+          <circle cx="84" cy="83" r="5" fill="#200505"/>
+          <circle cx="62" cy="80" r="2" fill="white"/>
+          <circle cx="86" cy="80" r="2" fill="white"/>
+          <!-- dramatic eyebrows -->
+          <path d="M 50,73 L 60,69" stroke="#200505" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M 80,69 L 90,73" stroke="#200505" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- tear -->
+          <path d="M 60,90 L 57,102 Q 61,106 63,102 Z" fill="rgba(100,160,255,.8)"/>
+          <!-- wailing mouth -->
+          <path d="M 57,100 Q 70,112 83,100" stroke="#200505" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="uc-overlay" aria-hidden="true"></div>
+      <div class="uc-inner">
+        <span class="uc-label">Serie Dramática</span>
+        <h3 class="uc-title">Frutas Dramáticas</h3>
+      </div>
+    </article>
+
+    <!-- Card 2: Objetos con Emociones -->
+    <article class="uc uc2 bg-objetos sr sr-d2">
+      <div class="uc-art" aria-hidden="true">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <!-- Dramatic lamp -->
+          <path d="M 20,55 L 50,15 L 80,55 Z" fill="#c9a040" opacity=".8"/>
+          <rect x="42" y="55" width="16" height="30" rx="3" fill="#a07820"/>
+          <rect x="30" y="82" width="40" height="8" rx="3" fill="#8a6010"/>
+          <!-- face on shade -->
+          <circle cx="42" cy="40" r="5" fill="white" opacity=".9"/>
+          <circle cx="58" cy="40" r="5" fill="white" opacity=".9"/>
+          <circle cx="43" cy="41" r="3" fill="#200505"/>
+          <circle cx="59" cy="41" r="3" fill="#200505"/>
+          <path d="M 40,52 Q 50,46 60,52" stroke="#200505" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- glow -->
+          <ellipse cx="50" cy="55" rx="30" ry="8" fill="rgba(201,160,64,.15)" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="uc-overlay" aria-hidden="true"></div>
+      <div class="uc-inner">
+        <span class="uc-label">Objetos con Vida</span>
+        <h3 class="uc-title">Objetos con Emociones</h3>
+      </div>
+    </article>
+
+    <!-- Card 3: Anime Melodramático -->
+    <article class="uc uc3 bg-anime sr sr-d3">
+      <div class="uc-art" aria-hidden="true">
+        <svg width="100" height="120" viewBox="0 0 100 120">
+          <!-- Anime face -->
+          <ellipse cx="50" cy="55" rx="34" ry="40" fill="#f5c8d8"/>
+          <!-- hair -->
+          <path d="M 16,40 Q 10,10 50,8 Q 90,10 84,40 Q 80,25 50,22 Q 20,25 16,40 Z" fill="#1a0a30"/>
+          <path d="M 14,42 Q 8,20 20,15 L 16,55 Z" fill="#1a0a30"/>
+          <path d="M 86,42 Q 92,20 80,15 L 84,55 Z" fill="#1a0a30"/>
+          <!-- dramatic big eyes -->
+          <ellipse cx="36" cy="55" rx="13" ry="16" fill="white"/>
+          <ellipse cx="64" cy="55" rx="13" ry="16" fill="white"/>
+          <circle cx="36" cy="57" r="10" fill="#6020c0"/>
+          <circle cx="64" cy="57" r="10" fill="#6020c0"/>
+          <circle cx="36" cy="57" r="6" fill="#100820"/>
+          <circle cx="64" cy="57" r="6" fill="#100820"/>
+          <circle cx="39" cy="52" r="3" fill="white"/>
+          <circle cx="67" cy="52" r="3" fill="white"/>
+          <!-- tear streams -->
+          <path d="M 29,65 L 24,90" stroke="rgba(150,200,255,.8)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 71,65 L 76,90" stroke="rgba(150,200,255,.8)" stroke-width="3" stroke-linecap="round"/>
+          <!-- dramatic mouth -->
+          <path d="M 38,80 Q 50,90 62,80" stroke="#d06080" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- blush -->
+          <ellipse cx="24" cy="70" rx="9" ry="5" fill="rgba(220,100,140,.45)"/>
+          <ellipse cx="76" cy="70" rx="9" ry="5" fill="rgba(220,100,140,.45)"/>
+        </svg>
+      </div>
+      <div class="uc-overlay" aria-hidden="true"></div>
+      <div class="uc-inner">
+        <span class="uc-label">Anime Drama</span>
+        <h3 class="uc-title">Anime Melodramático</h3>
+      </div>
+    </article>
+
+    <!-- Card 4: Mini Series -->
+    <article class="uc uc4 bg-series sr sr-d2">
+      <div class="uc-art" aria-hidden="true">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <!-- Film clapper -->
+          <rect x="10" y="30" width="70" height="52" rx="5" fill="#1a1a1a" stroke="rgba(201,160,64,.4)" stroke-width="1.5"/>
+          <!-- clapper top -->
+          <rect x="10" y="18" width="70" height="16" rx="3" fill="#c9a040"/>
+          <!-- clapper stripes -->
+          <path d="M 25,18 L 20,34" stroke="#1a1a1a" stroke-width="7"/>
+          <path d="M 40,18 L 35,34" stroke="#1a1a1a" stroke-width="7"/>
+          <path d="M 55,18 L 50,34" stroke="#1a1a1a" stroke-width="7"/>
+          <path d="M 70,18 L 65,34" stroke="#1a1a1a" stroke-width="7"/>
+          <!-- film holes -->
+          <rect x="14" y="35" width="8" height="10" rx="2" fill="#c9a040" opacity=".6"/>
+          <rect x="14" y="50" width="8" height="10" rx="2" fill="#c9a040" opacity=".6"/>
+          <rect x="14" y="65" width="8" height="10" rx="2" fill="#c9a040" opacity=".6"/>
+          <rect x="68" y="35" width="8" height="10" rx="2" fill="#c9a040" opacity=".6"/>
+          <rect x="68" y="50" width="8" height="10" rx="2" fill="#c9a040" opacity=".6"/>
+          <rect x="68" y="65" width="8" height="10" rx="2" fill="#c9a040" opacity=".6"/>
+          <!-- Screen content: mini drama -->
+          <rect x="26" y="36" width="38" height="46" rx="2" fill="#0a0510"/>
+          <circle cx="45" cy="55" r="8" fill="#c9a040" opacity=".2"/>
+          <path d="M 41,55 L 51,55" stroke="#c9a040" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 45,51 L 45,59" stroke="#c9a040" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="uc-overlay" aria-hidden="true"></div>
+      <div class="uc-inner">
+        <span class="uc-label">Producción</span>
+        <h3 class="uc-title">Mini Series Teatrales</h3>
+      </div>
+    </article>
+
+    <!-- Card 5: Teatro Digital -->
+    <article class="uc uc5 bg-teatro sr sr-d3">
+      <div class="uc-art" aria-hidden="true">
+        <svg width="180" height="120" viewBox="0 0 180 120">
+          <!-- Stage curtains left -->
+          <path d="M 0,0 Q 40,30 25,60 Q 40,85 20,120 L 0,120 Z"
+                fill="#6e1010" opacity=".8"/>
+          <path d="M 0,0 Q 30,25 18,55 Q 30,80 12,120 L 0,120 Z"
+                fill="#8b1818" opacity=".6"/>
+          <!-- Stage curtains right -->
+          <path d="M 180,0 Q 140,30 155,60 Q 140,85 160,120 L 180,120 Z"
+                fill="#6e1010" opacity=".8"/>
+          <path d="M 180,0 Q 150,25 162,55 Q 150,80 168,120 L 180,120 Z"
+                fill="#8b1818" opacity=".6"/>
+          <!-- Stage floor line -->
+          <path d="M 20,110 L 160,110" stroke="rgba(201,160,64,.6)" stroke-width="2"/>
+          <!-- Spotlights -->
+          <path d="M 60,0 L 40,80 L 80,80 Z" fill="rgba(201,160,64,.05)"/>
+          <path d="M 120,0 L 100,80 L 140,80 Z" fill="rgba(201,160,64,.05)"/>
+          <!-- Theater masks: comedy and tragedy side by side -->
+          <g transform="translate(42, 25)">
+            <ellipse cx="20" cy="20" rx="18" ry="21" fill="#c9a040"/>
+            <path d="M 9,25 Q 20,34 31,25" stroke="#7a4000" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="13" cy="17" r="4" fill="#fff" opacity=".9"/>
+            <circle cx="27" cy="17" r="4" fill="#fff" opacity=".9"/>
+            <circle cx="14" cy="18" r="2.5" fill="#7a4000"/>
+            <circle cx="28" cy="18" r="2.5" fill="#7a4000"/>
+          </g>
+          <g transform="translate(96, 25)">
+            <ellipse cx="20" cy="20" rx="18" ry="21" fill="#7a1010"/>
+            <path d="M 9,30 Q 20,22 31,30" stroke="#c9a040" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="13" cy="17" r="4" fill="#fff" opacity=".8"/>
+            <circle cx="27" cy="17" r="4" fill="#fff" opacity=".8"/>
+            <circle cx="13" cy="18" r="2.5" fill="#200505"/>
+            <circle cx="27" cy="18" r="2.5" fill="#200505"/>
+            <path d="M 13,25 L 11,32 Q 13,35 15,32 Z" fill="rgba(100,160,255,.7)"/>
+          </g>
+          <!-- Gold curtain valance top -->
+          <path d="M 0,0 Q 45,18 90,12 Q 135,18 180,0 L 180,6 Q 135,24 90,18 Q 45,24 0,6 Z"
+                fill="#c9a040" opacity=".6"/>
+        </svg>
+      </div>
+      <div class="uc-overlay" aria-hidden="true"></div>
+      <div class="uc-inner">
+        <span class="uc-label">Escenario Digital</span>
+        <h3 class="uc-title">Teatro Digital</h3>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ========== SLOGAN BAND ========== -->
+<div id="slogan" role="region" aria-label="Eslogan de marca">
+  <div class="slogan-deco" aria-hidden="true"></div>
+  <div class="slogan-inner">
+    <p class="slogan-pre sr">— Declaración de marca —</p>
+    <h2 class="slogan-main sr sr-d2">
+      Mini Historias,
+      <em>Mega Dramas</em>
+    </h2>
+    <p class="slogan-post sr sr-d3">Porque cada historia merece vivirse con todo el drama posible.</p>
+  </div>
+</div>
+
+<!-- Theater separator -->
+<div class="theater-sep" aria-hidden="true">
+  <span class="tsep-line"></span>
+  <i class="fas fa-masks-theater tsep-icon"></i>
+  <span class="tsep-line"></span>
+</div>
+
+<!-- ========== REDES ========== -->
+<section id="redes" aria-labelledby="redes-title">
+  <div class="section-head">
+    <span class="tag sr">Comunidad</span>
+    <h2 class="st sr sr-d2" id="redes-title">Síguenos en <span class="g">Redes</span></h2>
+    <div class="sep sr sr-d3" aria-hidden="true">
+      <span class="sep-l"></span><span class="sep-d"></span><span class="sep-l"></span>
+    </div>
+  </div>
+  <p class="social-intro sr sr-d2">Sigue el drama en nuestras redes</p>
+  <div class="social-grid">
+    <a href="https://www.facebook.com/Dramatiza2" target="_blank" rel="noopener noreferrer"
+       class="social-card sc-fb sr" aria-label="Seguir Dramatiza2 en Facebook">
+      <div class="sicon sicon-fb" aria-hidden="true">
+        <i class="fab fa-facebook-f"></i>
+      </div>
+      <p class="social-name">Facebook</p>
+      <p class="social-handle">@Dramatiza2</p>
+    </a>
+    <a href="https://www.tiktok.com/@Dramatiza2" target="_blank" rel="noopener noreferrer"
+       class="social-card sc-tt sr sr-d2" aria-label="Seguir Dramatiza2 en TikTok">
+      <div class="sicon" aria-hidden="true"
+           style="background:linear-gradient(135deg,#010101,#1a1a1a);border:1px solid rgba(255,255,255,.1);color:white;font-size:1.9rem;position:relative;">
+        <i class="fab fa-tiktok" style="position:relative;z-index:1;"></i>
+      </div>
+      <p class="social-name">TikTok</p>
+      <p class="social-handle">@Dramatiza2</p>
+    </a>
+  </div>
+</section>
+
+<!-- Theater separator -->
+<div class="theater-sep" aria-hidden="true">
+  <span class="tsep-line"></span>
+  <i class="fas fa-file-contract tsep-icon"></i>
+  <span class="tsep-line"></span>
+</div>
+
+<!-- ========== LEGAL ========== -->
+<section id="legal" aria-labelledby="legal-title">
+  <div class="section-head">
+    <span class="tag sr">Documentos Oficiales</span>
+    <h2 class="st sr sr-d2" id="legal-title">Información <span class="g">Legal</span></h2>
+    <p class="sub sr sr-d3">Accede a nuestros documentos oficiales. Transparencia y responsabilidad en cada historia.</p>
+    <div class="sep sr sr-d4" aria-hidden="true">
+      <span class="sep-l"></span><span class="sep-d"></span><span class="sep-l"></span>
+    </div>
+  </div>
+
+  <div class="legal-grid">
+    <article class="lcard sr">
+      <div class="lcard-accent" aria-hidden="true"></div>
+      <div class="lcard-icon" aria-hidden="true"><i class="fas fa-shield-halved"></i></div>
+      <h3 class="lcard-title">Política de Privacidad</h3>
+      <p class="lcard-desc">Cómo recopilamos, usamos y protegemos tu información personal. Conoce tus derechos como usuario de nuestro contenido digital.</p>
+      <a href="/politica-privacidad.txt" download="Politica-Privacidad-Dramatiza2.txt" class="btn-dl">
+        <i class="fas fa-file-arrow-down" aria-hidden="true"></i>
+        Descargar documento
+      </a>
+    </article>
+
+    <article class="lcard sr sr-d2">
+      <div class="lcard-accent" aria-hidden="true"></div>
+      <div class="lcard-icon" aria-hidden="true"><i class="fas fa-copyright"></i></div>
+      <h3 class="lcard-title">Propiedad y Autoría</h3>
+      <p class="lcard-desc">Declaración de propiedad intelectual sobre el contenido de Dramatiza2. Derechos de autor, uso de IA y condiciones de uso del material.</p>
+      <a href="/propiedad-autoria.txt" download="Propiedad-Autoria-Dramatiza2.txt" class="btn-dl">
+        <i class="fas fa-file-arrow-down" aria-hidden="true"></i>
+        Descargar documento
+      </a>
+    </article>
+  </div>
+</section>
+
+<!-- ========== CONTACTO ========== -->
+<section id="contacto" aria-labelledby="contacto-title">
+  <div class="section-head">
+    <span class="tag sr">Hablemos</span>
+    <h2 class="st sr sr-d2" id="contacto-title">Contáctanos</h2>
+    <div class="sep sr sr-d3" aria-hidden="true">
+      <span class="sep-l"></span><span class="sep-d"></span><span class="sep-l"></span>
+    </div>
+  </div>
+  <div class="contact-box">
+    <p class="contact-desc sr sr-d2">Para colaboraciones, autorizaciones o contacto directo. Cada drama merece una buena conversación.</p>
+    <div class="contact-email sr sr-d3" aria-label="Correo electrónico de contacto">
+      <i class="fas fa-envelope" aria-hidden="true"></i>
+      <span>Dramatizados@Outlook.com</span>
+    </div>
+    <div class="sr sr-d4">
+      <a href="mailto:Dramatizados@Outlook.com" class="btn-p" style="margin-inline:auto;">
+        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+        Enviar correo
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer role="contentinfo">
+  <div class="footer-grid">
+    <div>
+      <p class="footer-brand-name">Dramatiza2</p>
+      <p class="footer-brand-slogan">"Mini Historias, Mega Dramas"</p>
+      <p class="footer-brand-desc">Canal de entretenimiento digital con historias creadas con IA. Contenido original, melodramático y creativo para redes sociales.</p>
+      <div class="fsocials">
+        <a href="https://www.facebook.com/Dramatiza2" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <i class="fab fa-facebook-f"></i>
+        </a>
+        <a href="https://www.tiktok.com/@Dramatiza2" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <i class="fab fa-tiktok"></i>
+        </a>
+        <a href="mailto:Dramatizados@Outlook.com" aria-label="Correo electrónico">
+          <i class="fas fa-envelope"></i>
+        </a>
+      </div>
+    </div>
+    <div>
+      <p class="fcol-title">Navegación</p>
+      <ul class="flinks">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#que-es">Qué es Dramatiza2</a></li>
+        <li><a href="#universo">Universo Visual</a></li>
+        <li><a href="#redes">Redes Sociales</a></li>
+        <li><a href="#legal">Documentos Legales</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="fcol-title">Legal</p>
+      <ul class="flinks">
+        <li><a href="/politica-privacidad.txt" download="Politica-Privacidad-Dramatiza2.txt">Política de Privacidad</a></li>
+        <li><a href="/propiedad-autoria.txt" download="Propiedad-Autoria-Dramatiza2.txt">Propiedad y Autoría</a></li>
+        <li><a href="mailto:Dramatizados@Outlook.com">Dramatizados@Outlook.com</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="fcopy">&copy; 2024 Dramatiza2. Todos los derechos reservados.</p>
+    <p class="fnote">
+      Contenido original de Dramatiza2.<br>
+      La inteligencia artificial es utilizada como apoyo creativo.
+    </p>
+  </div>
+</footer>
+
+<script>
+/* ============================
+   CURSOR
+   ============================ */
+(function() {
+  const ring = document.getElementById('cursor-ring');
+  const dot = document.getElementById('cursor-dot');
+  let rx = 0, ry = 0, dx = 0, dy = 0;
+  let raf;
+
+  document.addEventListener('mousemove', e => {
+    dx = e.clientX; dy = e.clientY;
+    dot.style.left = dx + 'px';
+    dot.style.top = dy + 'px';
+  });
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function tick() {
+    rx = lerp(rx, dx, 0.12);
+    ry = lerp(ry, dy, 0.12);
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    raf = requestAnimationFrame(tick);
+  }
+  tick();
+
+  document.addEventListener('mousedown', () => ring.classList.add('click'));
+  document.addEventListener('mouseup', () => ring.classList.remove('click'));
+
+  document.querySelectorAll('a, button, .fcard, .social-card, .lcard, .uc').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hov'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hov'));
+  });
+
+  // Hide cursor when leaving window
+  document.addEventListener('mouseleave', () => {
+    ring.style.opacity = '0'; dot.style.opacity = '0';
+  });
+  document.addEventListener('mouseenter', () => {
+    ring.style.opacity = '1'; dot.style.opacity = '1';
+  });
+})();
+
+/* ============================
+   STARS GENERATION
+   ============================ */
+(function() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      --dur: ${2 + Math.random() * 4}s;
+      --dly: ${Math.random() * 4}s;
+      opacity: ${0.05 + Math.random() * 0.3};
+      width: ${1 + Math.random() * 2}px;
+      height: ${1 + Math.random() * 2}px;
+    `;
+    container.appendChild(s);
+  }
+})();
+
+/* ============================
+   SCROLL REVEAL
+   ============================ */
+(function() {
+  const items = document.querySelectorAll('.sr, .sr-l, .sr-r');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('vis');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  items.forEach(el => obs.observe(el));
+})();
+
+/* ============================
+   NAV SCROLL
+   ============================ */
+(function() {
+  const nav = document.getElementById('navbar');
+  const btt = document.getElementById('btt');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    nav.classList.toggle('sc', y > 60);
+    btt.classList.toggle('vis', y > 400);
+  }, { passive: true });
+
+  // Mobile nav toggle
+  const btn = document.getElementById('nav-toggle');
+  const menu = document.getElementById('nav-menu');
+  btn.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+    btn.innerHTML = open ? '<i class="fas fa-xmark"></i>' : '<i class="fas fa-bars"></i>';
+  });
+
+  // Close on link click
+  menu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.innerHTML = '<i class="fas fa-bars"></i>';
+    });
+  });
+})();
+
+/* ============================
+   SOUND SYSTEM (Web Audio API)
+   ============================ */
+(function() {
+  const btn = document.getElementById('sound-btn');
+  let ctx = null;
+  let masterGain = null;
+  let playing = false;
+  const oscillators = [];
+
+  function buildAmbient() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0, ctx.currentTime);
+    masterGain.connect(ctx.destination);
+
+    // Soft theatrical minor chord: Cm (C2, G2, Eb3, Bb3)
+    const notes = [
+      { freq: 65.41,  type: 'sine',     vol: 0.07 },
+      { freq: 98.00,  type: 'sine',     vol: 0.05 },
+      { freq: 155.56, type: 'sine',     vol: 0.04 },
+      { freq: 233.08, type: 'triangle', vol: 0.03 },
+    ];
+
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+
+      osc.type = n.type;
+      osc.frequency.setValueAtTime(n.freq, ctx.currentTime);
+      osc.detune.setValueAtTime((Math.random() - 0.5) * 8, ctx.currentTime);
+
+      // Very slow vibrato
+      lfo.frequency.setValueAtTime(0.3 + Math.random() * 0.2, ctx.currentTime);
+      lfoGain.gain.setValueAtTime(2, ctx.currentTime);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      lfo.start();
+
+      gain.gain.setValueAtTime(n.vol, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start();
+      oscillators.push({ osc, gain, lfo });
+    });
+  }
+
+  function fadeIn() {
+    masterGain.gain.cancelScheduledValues(ctx.currentTime);
+    masterGain.gain.setValueAtTime(masterGain.gain.value, ctx.currentTime);
+    masterGain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 2.5);
+  }
+
+  function fadeOut() {
+    masterGain.gain.cancelScheduledValues(ctx.currentTime);
+    masterGain.gain.setValueAtTime(masterGain.gain.value, ctx.currentTime);
+    masterGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
+  }
+
+  btn.addEventListener('click', async () => {
+    if (!ctx) {
+      buildAmbient();
+    }
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
+    }
+    playing = !playing;
+    if (playing) {
+      fadeIn();
+      btn.innerHTML = '<i class="fas fa-volume-high"></i>';
+      btn.setAttribute('aria-label', 'Silenciar sonido ambiente');
+      btn.title = 'Silenciar';
+    } else {
+      fadeOut();
+      btn.innerHTML = '<i class="fas fa-volume-xmark"></i>';
+      btn.setAttribute('aria-label', 'Activar sonido ambiente');
+      btn.title = 'Sonido ambiente';
+    }
+  });
+})();
+</script>
+</body>
+</html>
