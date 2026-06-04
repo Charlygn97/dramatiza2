@@ -71,7 +71,7 @@ Todo el JS está al final de `index.html` en un único `<script>`, separado en I
 
 - Facebook: @Dramatiza2 → `https://www.facebook.com/Dramatiza2`
 - TikTok: @Dramatiza2 → `https://www.tiktok.com/@Dramatiza2`
-- Email: `Dramatizados@Outlook.com`
+- Email: `dramatiza2s@gmail.com`
 
 ## Paleta: no hacer
 
